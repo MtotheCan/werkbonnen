@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PUR Werkbon Systeem</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --ink: #1a1a1a;
+    --ink-soft: #4a4a4a;
+    --ink-faint: #9a9a9a;
+    --surface: #f7f6f3;
+    --card: #ffffff;
+    --accent: #e8580c;
+    --accent-dim: #fdeee6;
+    --accent-dark: #b8420a;
+    --ok: #2d7a4f;
+    --ok-dim: #e6f4ec;
+    --border: #e2e0da;
+    --border-strong: #c8c5bc;
+    --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 4px 16px rgba(0,0,0,0.04);
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--ink);
+    color: white;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 58px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo span.dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .role-toggle {
+    display: flex;
+    background: rgba(255,255,255,0.1);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .role-toggle button {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.6);
+    padding: 6px 14px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .role-toggle button.active {
+    background: var(--accent);
+    color: white;
+    font-weight: 500;
+  }
+
+  /* ── Layout ── */
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 32px 20px 64px;
+  }
+
+  /* ── Views ── */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ── Page title ── */
+  .page-title {
+    margin-bottom: 28px;
+  }
+  .page-title h1 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .page-title p {
+    font-size: 14px;
+    color: var(--ink-faint);
+    margin-top: 4px;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ── Form elements ── */
+  .field { margin-bottom: 18px; }
+  .field:last-child { margin-bottom: 0; }
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+  label .req { color: var(--accent); margin-left: 2px; }
+  input[type=text], input[type=number], input[type=date], input[type=time], textarea, select {
+    width: 100%;
+    padding: 10px 13px;
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--ink);
+    background: white;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-dim);
+  }
+  textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
+
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 500px) { .row-2 { grid-template-columns: 1fr; } }
+
+  /* ── Toggle switches ── */
+  .toggles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 500px) { .toggles { grid-template-columns: 1fr; } }
+
+  .toggle-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    user-select: none;
+  }
+  .toggle-item:has(.toggle-input:checked) {
+    border-color: var(--accent);
+    background: var(--accent-dim);
+  }
+  .toggle-label { font-size: 13px; font-weight: 500; }
+  .toggle-input { display: none; }
+  .toggle-pill {
+    width: 36px; height: 20px;
+    background: var(--border-strong);
+    border-radius: 10px;
+    position: relative;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+  .toggle-pill::after {
+    content: '';
+    position: absolute;
+    width: 14px; height: 14px;
+    background: white;
+    border-radius: 50%;
+    top: 3px; left: 3px;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  .toggle-input:checked ~ .toggle-pill { background: var(--accent); }
+  .toggle-input:checked ~ .toggle-pill::after { transform: translateX(16px); }
+
+  /* ── Photo upload ── */
+  .photo-drop {
+    border: 2px dashed var(--border-strong);
+    border-radius: 8px;
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    position: relative;
+  }
+  .photo-drop:hover { border-color: var(--accent); background: var(--accent-dim); }
+  .photo-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .photo-drop .icon { font-size: 28px; margin-bottom: 8px; }
+  .photo-drop p { font-size: 13px; color: var(--ink-faint); }
+  .photo-drop strong { color: var(--accent); }
+
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .photo-thumb {
+    aspect-ratio: 1;
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid var(--border);
+  }
+  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .photo-thumb .del {
+    position: absolute;
+    top: 4px; right: 4px;
+    background: rgba(0,0,0,0.6);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 20px; height: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+  }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-secondary {
+    background: white;
+    color: var(--ink);
+    border: 1px solid var(--border-strong);
+  }
+  .btn-secondary:hover { background: var(--surface); }
+  .btn-green { background: var(--ok); color: white; }
+  .btn-green:hover { background: #235f3d; }
+  .btn-full { width: 100%; justify-content: center; }
+
+  .action-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* ── Werkbon lijst (werknemer) ── */
+  .werkbon-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .werkbon-header {
+    padding: 16px 20px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .werkbon-header:hover { background: var(--surface); }
+  .wb-meta h3 { font-size: 15px; font-weight: 600; }
+  .wb-meta .date { font-size: 12px; color: var(--ink-faint); margin-top: 2px; }
+  .wb-badges {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .badge-orange { background: var(--accent-dim); color: var(--accent-dark); }
+  .badge-green { background: var(--ok-dim); color: var(--ok); }
+  .badge-grey { background: #f0eeea; color: var(--ink-soft); }
+
+  .chevron {
+    font-size: 12px;
+    color: var(--ink-faint);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+  .werkbon-card.open .chevron { transform: rotate(180deg); }
+
+  .werkbon-body {
+    display: none;
+    padding: 0 20px 20px;
+    border-top: 1px solid var(--border);
+  }
+  .werkbon-card.open .werkbon-body { display: block; }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 14px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 460px) { .detail-grid { grid-template-columns: 1fr; } }
+
+  .detail-item label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-faint);
+    margin-bottom: 3px;
+  }
+  .detail-item p {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .info-box {
+    background: #fffbf5;
+    border: 1px solid #fddbb4;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 14px;
+    white-space: pre-wrap;
+  }
+
+  .photo-row {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 16px;
+  }
+  .photo-row img {
+    width: 80px; height: 80px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+
+  /* ── m² revisie ── */
+  .revisie-section {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .revisie-section h4 {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--ink-soft);
+  }
+  .revisie-row {
+    display: flex; gap: 10px; align-items: flex-end;
+  }
+  .revisie-row .field { flex: 1; margin-bottom: 0; }
+  .revisie-history {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+  .revisie-history .rev-item {
+    display: flex; align-items: center; gap: 8px; padding: 5px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .rev-item:last-child { border: none; }
+  .rev-original {
+    text-decoration: line-through; color: #c0bbb0;
+  }
+  .rev-arrow { color: var(--ink-faint); font-size: 11px; }
+  .rev-new { font-weight: 600; color: var(--ink); }
+  .rev-by { margin-left: auto; font-size: 11px; }
+
+  /* ── Agenda knop ── */
+  .agenda-btn {
+    background: #1a73e8;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-family: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: background 0.15s;
+  }
+  .agenda-btn:hover { background: #1558b0; }
+
+  /* ── WhatsApp stuur ── */
+  .wa-btn {
+    background: #25D366;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-family: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+    text-decoration: none;
+    transition: background 0.15s;
+  }
+  .wa-btn:hover { background: #1da851; }
+
+  /* ── Toast ── */
+  #toast {
+    position: fixed;
+    bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--ink);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 999;
+    white-space: nowrap;
+  }
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ── Mono data ── */
+  .mono { font-family: 'DM Mono', monospace; }
+
+  /* ── Status pill ── */
+  .status-bar {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--ink-faint);
+    margin-bottom: 20px;
+  }
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--ok);
+  }
+
+  /* ── Archief ── */
+  .archief-toolbar {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 20px; align-items: center;
+  }
+  .archief-toolbar input[type=text] { flex: 1; min-width: 160px; }
+  .archief-toolbar select { width: auto; }
+
+  .archief-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px; margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px; text-align: center;
+  }
+  .stat-card .num {
+    font-size: 26px; font-weight: 700; color: var(--accent);
+    font-family: 'DM Mono', monospace; line-height: 1;
+  }
+  .stat-card .lbl {
+    font-size: 11px; color: var(--ink-faint); margin-top: 5px;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+
+  .archief-table-wrap {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+    overflow-x: auto;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { background: var(--surface); border-bottom: 1px solid var(--border); }
+  th {
+    padding: 10px 14px; text-align: left;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--ink-faint);
+    white-space: nowrap; cursor: pointer; user-select: none;
+  }
+  th:hover { color: var(--ink); }
+  th .sort-arrow { margin-left: 4px; opacity: 0.4; }
+  th.sorted .sort-arrow { opacity: 1; color: var(--accent); }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; cursor: pointer; }
+  tbody tr:last-child { border: none; }
+  tbody tr:hover { background: #faf9f7; }
+  td { padding: 11px 14px; vertical-align: middle; }
+  td.mono { font-family: 'DM Mono', monospace; font-size: 12px; }
+
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 600; padding: 3px 10px;
+    border-radius: 20px; white-space: nowrap;
+  }
+  .status-gepland { background: #e8f0fe; color: #1558b0; }
+  .status-klaar   { background: var(--ok-dim); color: var(--ok); }
+  .status-revisie { background: #fff3e0; color: #e65100; }
+
+  .archief-empty { text-align: center; padding: 48px 24px; color: var(--ink-faint); font-size: 14px; }
+
+  .detail-modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45); z-index: 200;
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .detail-modal-overlay.open { display: flex; }
+  .detail-modal {
+    background: var(--card); border-radius: 12px;
+    max-width: 540px; width: 100%; max-height: 85vh;
+    overflow-y: auto; padding: 28px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+  }
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 20px;
+  }
+  .modal-header h2 { font-size: 17px; font-weight: 600; line-height: 1.3; }
+  .modal-close {
+    background: none; border: none; font-size: 22px;
+    cursor: pointer; color: var(--ink-faint); padding: 0 4px; flex-shrink: 0;
+  }
+  .modal-close:hover { color: var(--ink); }
+  .modal-section { margin-bottom: 18px; }
+  .modal-section h4 {
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.07em; color: var(--ink-faint);
+    margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
+  }
+  .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .modal-item label { font-size: 11px; color: var(--ink-faint); display: block; margin-bottom: 2px; }
+  .modal-item p { font-size: 14px; font-weight: 500; }
+  .status-select-row {
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 14px;
+  }
+  .status-select-row label { font-size: 13px; font-weight: 500; flex-shrink: 0; }
+  .status-select-row select { width: auto; }
+
+  @media (max-width: 580px) {
+    th:nth-child(4), td:nth-child(4) { display: none; }
+  }
+</head>
+<body>
+
+<header>
+  <div class="logo"><span class="dot"></span> PUR Werkbonnen</div>
+  <div class="role-toggle">
+    <button class="active" onclick="setRole('admin')">Admin</button>
+    <button onclick="setRole('werknemer')">Werknemer</button>
+    <button onclick="setRole('archief')">📋 Archief</button>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════
+     ADMIN VIEW
+════════════════════════════════════════ -->
+<div id="view-admin" class="view active">
+  <div class="container">
+    <div class="page-title">
+      <h1>Nieuwe werkbon aanmaken</h1>
+      <p>Vul alle details in — de bon wordt doorgestuurd via WhatsApp.</p>
+    </div>
+
+    <!-- Werf -->
+    <div class="card">
+      <div class="card-title">📍 Werf info</div>
+      <div class="field">
+        <label>Werfadres <span class="req">*</span></label>
+        <input type="text" id="adres" placeholder="Kerkstraat 12, 9000 Gent">
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label>Datum werken <span class="req">*</span></label>
+          <input type="date" id="datum">
+        </div>
+        <div class="field">
+          <label>Starttijd</label>
+          <input type="time" id="tijd" value="07:30">
+        </div>
+      </div>
+      <div class="field">
+        <label>Klant / contactpersoon</label>
+        <input type="text" id="klant" placeholder="Jan Peeters — 0477 123 456">
+      </div>
+    </div>
+
+    <!-- Technisch -->
+    <div class="card">
+      <div class="card-title">🔧 Technische details</div>
+      <div class="row-2">
+        <div class="field">
+          <label>Oppervlakte (m²) <span class="req">*</span></label>
+          <input type="number" id="opp" placeholder="120" min="0" step="0.5">
+        </div>
+        <div class="field">
+          <label>Dikte gespoten PUR (cm) <span class="req">*</span></label>
+          <input type="number" id="dikte" placeholder="10" min="1" step="0.5">
+        </div>
+      </div>
+      <div class="field">
+        <label>Extra opties</label>
+        <div class="toggles">
+          <label class="toggle-item">
+            <span class="toggle-label">✂️ Aftopppen</span>
+            <input type="checkbox" class="toggle-input" id="tog-aftop">
+            <span class="toggle-pill"></span>
+          </label>
+          <label class="toggle-item">
+            <span class="toggle-label">🌀 Stofzuigen</span>
+            <input type="checkbox" class="toggle-input" id="tog-stof">
+            <span class="toggle-pill"></span>
+          </label>
+          <label class="toggle-item">
+            <span class="toggle-label">🚚 Materiaal mee</span>
+            <input type="checkbox" class="toggle-input" id="tog-mat">
+            <span class="toggle-pill"></span>
+          </label>
+          <label class="toggle-item">
+            <span class="toggle-label">⚠️ Moeilijke toegang</span>
+            <input type="checkbox" class="toggle-input" id="tog-moeilijk">
+            <span class="toggle-pill"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Opmerkingen -->
+    <div class="card">
+      <div class="card-title">💬 Bijzonderheden & toegang</div>
+      <div class="field">
+        <label>Toegangscode / codeslot</label>
+        <input type="text" id="code" placeholder="bv. 4521 of sleutel bij buren">
+      </div>
+      <div class="field">
+        <label>Opmerkingen voor de ploeg</label>
+        <textarea id="opmerkingen" placeholder="Opgelet voor de hond. Parkeren aan de zijkant. Klant is thuis tussen 8u en 12u..."></textarea>
+      </div>
+    </div>
+
+    <!-- Foto's -->
+    <div class="card">
+      <div class="card-title">📸 Foto's werf</div>
+      <div class="photo-drop" onclick="document.getElementById('foto-input').click()">
+        <input type="file" id="foto-input" accept="image/*" multiple onchange="handleFotos(event)">
+        <div class="icon">🖼️</div>
+        <p><strong>Klik om foto's toe te voegen</strong><br>of sleep ze hier</p>
+      </div>
+      <div class="photo-grid" id="photo-grid"></div>
+    </div>
+
+    <!-- Acties -->
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="maakWerkbon()">✅ Werkbon aanmaken</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════════════
+     WERKNEMER VIEW
+════════════════════════════════════════ -->
+<div id="view-werknemer" class="view">
+  <div class="container">
+    <div class="page-title">
+      <h1>Mijn werkbonnen</h1>
+      <p>Tik op een werkbon voor alle details.</p>
+    </div>
+    <div class="status-bar"><span class="status-dot"></span> 3 opdrachten ingepland</div>
+
+    <!-- Werkbon 1 -->
+    <div class="werkbon-card" id="wb1">
+      <div class="werkbon-header" onclick="toggleWB('wb1')">
+        <div class="wb-meta">
+          <h3>Kerkstraat 12, Gent</h3>
+          <div class="date">Woensdag 2 juli 2025 — 07:30</div>
+          <div class="wb-badges">
+            <span class="badge badge-orange">120 m²</span>
+            <span class="badge badge-orange">10 cm PUR</span>
+            <span class="badge badge-green">Aftopppen</span>
+            <span class="badge badge-grey">Stofzuigen</span>
+          </div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="werkbon-body">
+        <div class="detail-grid">
+          <div class="detail-item">
+            <label>Adres</label>
+            <p>Kerkstraat 12, 9000 Gent</p>
+          </div>
+          <div class="detail-item">
+            <label>Klant</label>
+            <p>Jan Peeters — 0477 123 456</p>
+          </div>
+          <div class="detail-item">
+            <label>Oppervlakte</label>
+            <p class="mono" id="wb1-opp">120 m²</p>
+          </div>
+          <div class="detail-item">
+            <label>Dikte PUR</label>
+            <p class="mono">10 cm</p>
+          </div>
+          <div class="detail-item">
+            <label>Aftopppen</label>
+            <p>✅ Ja</p>
+          </div>
+          <div class="detail-item">
+            <label>Stofzuigen</label>
+            <p>✅ Ja</p>
+          </div>
+        </div>
+
+        <div class="info-box">🔐 Codeslot: <strong>4521</strong>
+🐕 Opgelet: hond aanwezig, poort goed sluiten.
+🚗 Parkeren aan de zijkant van het gebouw.
+📞 Klant is aanwezig tussen 8u en 12u.</div>
+
+        <div class="photo-row">
+          <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=160&q=70" alt="werf foto">
+          <img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=160&q=70" alt="werf foto 2">
+        </div>
+
+        <!-- Revisie na werken -->
+        <div class="revisie-section">
+          <h4>📐 Aanpassen na werken</h4>
+          <div class="revisie-row">
+            <div class="field">
+              <label>Werkelijke m²</label>
+              <input type="number" id="wb1-nieuw-opp" placeholder="134" min="0" step="0.5">
+            </div>
+            <div class="field">
+              <label>Werkelijke dikte (cm)</label>
+              <input type="number" id="wb1-nieuw-dikte" placeholder="10" min="0" step="0.5">
+            </div>
+            <div class="field" style="flex:2">
+              <label>Reden aanpassing</label>
+              <input type="text" id="wb1-reden" placeholder="bv. bijgebouw ook gespoten">
+            </div>
+          </div>
+          <div style="margin-top:10px;">
+            <button class="btn btn-secondary" onclick="drijfRevisie('wb1', 120, 10)">💾 Revisie indienen (wacht op goedkeuring admin)</button>
+          </div>
+          <div class="revisie-history" id="wb1-history" style="display:none">
+            <div class="rev-item" id="wb1-rev-opp" style="display:none">
+              <span style="font-size:11px;color:var(--ink-faint);margin-right:4px">m²</span>
+              <span class="rev-original">120 m²</span>
+              <span class="rev-arrow">→</span>
+              <span class="rev-new" id="wb1-new-opp-val"></span>
+              <span class="rev-by">⏳ wacht op admin</span>
+            </div>
+            <div class="rev-item" id="wb1-rev-dikte" style="display:none">
+              <span style="font-size:11px;color:var(--ink-faint);margin-right:4px">dikte</span>
+              <span class="rev-original">10 cm</span>
+              <span class="rev-arrow">→</span>
+              <span class="rev-new" id="wb1-new-dikte-val"></span>
+              <span class="rev-by">⏳ wacht op admin</span>
+            </div>
+            <div style="font-size:12px;color:var(--ink-faint);padding-top:6px" id="wb1-rev-reden"></div>
+          </div>
+        </div>
+
+        <!-- Knoppen -->
+        <div class="action-row" style="margin-top:18px;">
+          <button class="agenda-btn" onclick="addToAgenda('Kerkstraat 12, Gent', '2025-07-02', '07:30', 120, 10)">
+            📅 Toevoegen aan agenda
+          </button>
+          <a class="wa-btn" href="https://wa.me/?text=Werkbon%3A%20Kerkstraat%2012%20Gent%0A2%20juli%2007%3A30%0A120m%C2%B2%20%7C%2010cm%20PUR%0ACode%3A%204521" target="_blank">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.554 4.122 1.524 5.855L0 24l6.335-1.508A11.946 11.946 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 0 1-5.017-1.374l-.36-.214-3.73.888.929-3.637-.235-.373A9.818 9.818 0 1 1 12 21.818z"/></svg>
+            Deel via WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Werkbon 2 (ingeklapt voorbeeld) -->
+    <div class="werkbon-card" id="wb2">
+      <div class="werkbon-header" onclick="toggleWB('wb2')">
+        <div class="wb-meta">
+          <h3>Industrielaan 88, Kortrijk</h3>
+          <div class="date">Donderdag 3 juli 2025 — 08:00</div>
+          <div class="wb-badges">
+            <span class="badge badge-orange">85 m²</span>
+            <span class="badge badge-orange">8 cm PUR</span>
+          </div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="werkbon-body">
+        <div class="detail-grid">
+          <div class="detail-item"><label>Adres</label><p>Industrielaan 88, 8500 Kortrijk</p></div>
+          <div class="detail-item"><label>Klant</label><p>Sven De Backer — 0491 654 321</p></div>
+          <div class="detail-item"><label>Oppervlakte</label><p class="mono" id="wb2-opp">85 m²</p></div>
+          <div class="detail-item"><label>Dikte PUR</label><p class="mono">8 cm</p></div>
+          <div class="detail-item"><label>Aftopppen</label><p>❌ Nee</p></div>
+          <div class="detail-item"><label>Stofzuigen</label><p>✅ Ja</p></div>
+        </div>
+        <div class="info-box">🔑 Sleutel hangt bij de buurman (nr. 86).
+🚧 Let op: laag plafond in de hoek achteraan.</div>
+
+        <div class="revisie-section">
+          <h4>📐 Aanpassen na werken</h4>
+          <div class="revisie-row">
+            <div class="field"><label>Werkelijke m²</label><input type="number" id="wb2-nieuw-opp" placeholder="92" min="0" step="0.5"></div>
+            <div class="field"><label>Werkelijke dikte (cm)</label><input type="number" id="wb2-nieuw-dikte" placeholder="8" min="0" step="0.5"></div>
+            <div class="field" style="flex:2"><label>Reden aanpassing</label><input type="text" id="wb2-reden" placeholder="bv. extra hoek meegedaan"></div>
+          </div>
+          <div style="margin-top:10px;">
+            <button class="btn btn-secondary" onclick="drijfRevisie('wb2', 85, 8)">💾 Revisie indienen</button>
+          </div>
+          <div class="revisie-history" id="wb2-history" style="display:none">
+            <div class="rev-item" id="wb2-rev-opp" style="display:none">
+              <span style="font-size:11px;color:var(--ink-faint);margin-right:4px">m²</span>
+              <span class="rev-original">85 m²</span>
+              <span class="rev-arrow">→</span>
+              <span class="rev-new" id="wb2-new-opp-val"></span>
+              <span class="rev-by">⏳ wacht op admin</span>
+            </div>
+            <div class="rev-item" id="wb2-rev-dikte" style="display:none">
+              <span style="font-size:11px;color:var(--ink-faint);margin-right:4px">dikte</span>
+              <span class="rev-original">8 cm</span>
+              <span class="rev-arrow">→</span>
+              <span class="rev-new" id="wb2-new-dikte-val"></span>
+              <span class="rev-by">⏳ wacht op admin</span>
+            </div>
+            <div style="font-size:12px;color:var(--ink-faint);padding-top:6px" id="wb2-rev-reden"></div>
+          </div>
+        </div>
+
+        <div class="action-row" style="margin-top:18px;">
+          <button class="agenda-btn" onclick="addToAgenda('Industrielaan 88, Kortrijk', '2025-07-03', '08:00', 85, 8)">📅 Toevoegen aan agenda</button>
+          <a class="wa-btn" href="https://wa.me/?text=Werkbon%3A%20Industrielaan%2088%20Kortrijk%0A3%20juli%2008%3A00%0A85m%C2%B2%20%7C%208cm%20PUR" target="_blank">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.554 4.122 1.524 5.855L0 24l6.335-1.508A11.946 11.946 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 0 1-5.017-1.374l-.36-.214-3.73.888.929-3.637-.235-.373A9.818 9.818 0 1 1 12 21.818z"/></svg>
+            Deel via WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     ARCHIEF VIEW
+════════════════════════════════════════ -->
+<div id="view-archief" class="view">
+  <div class="container">
+    <div class="page-title">
+      <h1>Archief werkbonnen</h1>
+      <p>Overzicht van alle aangemaakte werkbonnen.</p>
+    </div>
+
+    <!-- Statistieken -->
+    <div class="archief-stats">
+      <div class="stat-card"><div class="num" id="stat-totaal">2</div><div class="lbl">Totaal</div></div>
+      <div class="stat-card"><div class="num" id="stat-gepland">2</div><div class="lbl">Ingepland</div></div>
+      <div class="stat-card"><div class="num" id="stat-klaar">0</div><div class="lbl">Klaar</div></div>
+      <div class="stat-card"><div class="num" id="stat-m2">205</div><div class="lbl">Totaal m²</div></div>
+    </div>
+
+    <!-- Zoek & filter -->
+    <div class="archief-toolbar">
+      <input type="text" id="archief-zoek" placeholder="🔍 Zoek op adres of klant..." oninput="renderArchief()">
+      <select id="archief-filter-status" onchange="renderArchief()">
+        <option value="">Alle statussen</option>
+        <option value="gepland">Ingepland</option>
+        <option value="klaar">Klaar</option>
+        <option value="revisie">Revisie</option>
+      </select>
+      <select id="archief-sort" onchange="renderArchief()">
+        <option value="datum-desc">Datum ↓</option>
+        <option value="datum-asc">Datum ↑</option>
+        <option value="opp-desc">m² ↓</option>
+        <option value="opp-asc">m² ↑</option>
+      </select>
+    </div>
+
+    <!-- Tabel -->
+    <div class="archief-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Adres</th>
+            <th>Datum</th>
+            <th>m² / dikte</th>
+            <th>Klant</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="archief-tbody"></tbody>
+      </table>
+      <div class="archief-empty" id="archief-empty" style="display:none">Geen werkbonnen gevonden.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Detail modal -->
+<div class="detail-modal-overlay" id="modal-overlay" onclick="sluitModal(event)">
+  <div class="detail-modal">
+    <div class="modal-header">
+      <h2 id="modal-adres">—</h2>
+      <button class="modal-close" onclick="sluitModal()">×</button>
+    </div>
+    <div class="modal-section">
+      <h4>📍 Werf info</h4>
+      <div class="modal-grid">
+        <div class="modal-item"><label>Datum</label><p id="modal-datum">—</p></div>
+        <div class="modal-item"><label>Starttijd</label><p id="modal-tijd">—</p></div>
+        <div class="modal-item"><label>Klant</label><p id="modal-klant">—</p></div>
+        <div class="modal-item"><label>Status</label><p id="modal-status">—</p></div>
+      </div>
+    </div>
+    <div class="modal-section">
+      <h4>🔧 Technische details</h4>
+      <div class="modal-grid">
+        <div class="modal-item"><label>Oppervlakte</label><p id="modal-opp">—</p></div>
+        <div class="modal-item"><label>Dikte PUR</label><p id="modal-dikte">—</p></div>
+        <div class="modal-item"><label>Aftopppen</label><p id="modal-aftop">—</p></div>
+        <div class="modal-item"><label>Stofzuigen</label><p id="modal-stof">—</p></div>
+      </div>
+    </div>
+    <div class="modal-section" id="modal-info-section">
+      <h4>💬 Bijzonderheden</h4>
+      <div class="info-box" id="modal-info"></div>
+    </div>
+    <div class="modal-section" id="modal-revisie-section" style="display:none">
+      <h4>📐 Revisies</h4>
+      <div id="modal-revisies"></div>
+    </div>
+    <div class="modal-section">
+      <h4>⚙️ Status aanpassen</h4>
+      <div class="status-select-row">
+        <label>Status:</label>
+        <select id="modal-status-select" onchange="updateStatus()">
+          <option value="gepland">Ingepland</option>
+          <option value="klaar">Klaar</option>
+          <option value="revisie">Revisie ingediend</option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ── Werkbonnen data store ──
+let werkbonnen = [
+  {
+    id: 'wb1', adres: 'Kerkstraat 12, 9000 Gent', datum: '2025-07-02', tijd: '07:30',
+    klant: 'Jan Peeters — 0477 123 456', opp: 120, dikte: 10,
+    aftop: true, stof: true, mat: false, moeilijk: false,
+    code: '4521',
+    opmerkingen: 'Opgelet: hond aanwezig, poort goed sluiten.\nParkeren aan de zijkant van het gebouw.\nKlant is aanwezig tussen 8u en 12u.',
+    status: 'gepland', revisies: []
+  },
+  {
+    id: 'wb2', adres: 'Industrielaan 88, 8500 Kortrijk', datum: '2025-07-03', tijd: '08:00',
+    klant: 'Sven De Backer — 0491 654 321', opp: 85, dikte: 8,
+    aftop: false, stof: true, mat: false, moeilijk: false,
+    code: '',
+    opmerkingen: 'Sleutel hangt bij de buurman (nr. 86).\nLet op: laag plafond in de hoek achteraan.',
+    status: 'gepland', revisies: []
+  }
+];
+let huidigWbId = null;
+
+// ── Role toggle ──
+function setRole(role) {
+  document.querySelectorAll('.role-toggle button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + role).classList.add('active');
+  const labels = { admin: 'Admin', werknemer: 'Werknemer', archief: '📋 Archief' };
+  document.querySelectorAll('.role-toggle button').forEach(b => {
+    if (b.textContent.trim() === (labels[role] || '')) b.classList.add('active');
+  });
+  if (role === 'archief') renderArchief();
+}
+
+// ── Werkbon toggle (werknemer) ──
+function toggleWB(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+// ── Foto's ──
+let fotoFiles = [];
+function handleFotos(e) {
+  const files = Array.from(e.target.files);
+  files.forEach(f => {
+    fotoFiles.push(f);
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const grid = document.getElementById('photo-grid');
+      const div = document.createElement('div');
+      div.className = 'photo-thumb';
+      const idx = fotoFiles.length - 1;
+      div.innerHTML = `<img src="${ev.target.result}"><button class="del" onclick="verwijderFoto(${idx}, this.parentElement)">×</button>`;
+      grid.appendChild(div);
+    };
+    reader.readAsDataURL(f);
+  });
+}
+function verwijderFoto(idx, el) { fotoFiles[idx] = null; el.remove(); }
+
+// ── Werkbon aanmaken ──
+function maakWerkbon() {
+  const adres = document.getElementById('adres').value.trim();
+  const opp = parseFloat(document.getElementById('opp').value);
+  const dikte = parseFloat(document.getElementById('dikte').value);
+  const datum = document.getElementById('datum').value;
+  if (!adres || !opp || !dikte || !datum) { toast('⚠️ Vul alle verplichte velden in'); return; }
+
+  const tijd = document.getElementById('tijd').value;
+  const klant = document.getElementById('klant').value;
+  const code = document.getElementById('code').value;
+  const opm = document.getElementById('opmerkingen').value;
+  const aftop = document.getElementById('tog-aftop').checked;
+  const stof = document.getElementById('tog-stof').checked;
+  const mat = document.getElementById('tog-mat').checked;
+  const moeilijk = document.getElementById('tog-moeilijk').checked;
+  const datum_str = new Date(datum).toLocaleDateString('nl-BE', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+
+  const id = 'wb_' + Date.now();
+  const wb = { id, adres, datum, tijd, klant, opp, dikte, aftop, stof, mat, moeilijk, code, opmerkingen: opm, status: 'gepland', revisies: [] };
+  werkbonnen.unshift(wb);
+
+  // Voeg ook toe in werknemer view
+  const badges = [`${opp} m²`, `${dikte} cm PUR`, aftop ? 'Aftopppen' : null, stof ? 'Stofzuigen' : null].filter(Boolean);
+  const badgeHTML = badges.map((b,i) => `<span class="badge ${i<2?'badge-orange':'badge-green'}">${b}</span>`).join('');
+  const infoLines = [];
+  if (code) infoLines.push(`🔐 Toegang: ${code}`);
+  if (opm) infoLines.push(opm);
+
+  const newCard = document.createElement('div');
+  newCard.className = 'werkbon-card';
+  newCard.id = id;
+  newCard.innerHTML = `
+    <div class="werkbon-header" onclick="toggleWB('${id}')">
+      <div class="wb-meta">
+        <h3>${adres}</h3>
+        <div class="date">${datum_str} — ${tijd}</div>
+        <div class="wb-badges">${badgeHTML}</div>
+      </div>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="werkbon-body">
+      <div class="detail-grid">
+        <div class="detail-item"><label>Adres</label><p>${adres}</p></div>
+        <div class="detail-item"><label>Klant</label><p>${klant || '—'}</p></div>
+        <div class="detail-item"><label>Oppervlakte</label><p class="mono">${opp} m²</p></div>
+        <div class="detail-item"><label>Dikte PUR</label><p class="mono">${dikte} cm</p></div>
+        <div class="detail-item"><label>Aftopppen</label><p>${aftop?'✅ Ja':'❌ Nee'}</p></div>
+        <div class="detail-item"><label>Stofzuigen</label><p>${stof?'✅ Ja':'❌ Nee'}</p></div>
+      </div>
+      ${infoLines.length ? `<div class="info-box">${infoLines.join('\n')}</div>` : ''}
+      <div class="revisie-section">
+        <h4>📐 Aanpassen na werken</h4>
+        <div class="revisie-row">
+          <div class="field"><label>Werkelijke m²</label><input type="number" id="${id}-nieuw-opp" placeholder="${opp}" min="0" step="0.5"></div>
+          <div class="field"><label>Werkelijke dikte (cm)</label><input type="number" id="${id}-nieuw-dikte" placeholder="${dikte}" min="0" step="0.5"></div>
+          <div class="field" style="flex:2"><label>Reden aanpassing</label><input type="text" id="${id}-reden" placeholder="bv. extra zone meegedaan"></div>
+        </div>
+        <div style="margin-top:10px;">
+          <button class="btn btn-secondary" onclick="drijfRevisie('${id}', ${opp}, ${dikte})">💾 Revisie indienen</button>
+        </div>
+        <div class="revisie-history" id="${id}-history" style="display:none">
+          <div class="rev-item" id="${id}-rev-opp" style="display:none">
+            <span style="font-size:11px;color:var(--ink-faint);margin-right:4px">m²</span>
+            <span class="rev-original">${opp} m²</span><span class="rev-arrow">→</span>
+            <span class="rev-new" id="${id}-new-opp-val"></span>
+            <span class="rev-by">⏳ wacht op admin</span>
+          </div>
+          <div class="rev-item" id="${id}-rev-dikte" style="display:none">
+            <span style="font-size:11px;color:var(--ink-faint);margin-right:4px">dikte</span>
+            <span class="rev-original">${dikte} cm</span><span class="rev-arrow">→</span>
+            <span class="rev-new" id="${id}-new-dikte-val"></span>
+            <span class="rev-by">⏳ wacht op admin</span>
+          </div>
+          <div style="font-size:12px;color:var(--ink-faint);padding-top:6px" id="${id}-rev-reden"></div>
+        </div>
+      </div>
+      <div class="action-row" style="margin-top:18px;">
+        <button class="agenda-btn" onclick="addToAgenda('${adres}', '${datum}', '${tijd}', ${opp}, ${dikte})">📅 Toevoegen aan agenda</button>
+        <a class="wa-btn" href="${buildWALink(adres, datum_str, tijd, opp, dikte, code, opm, aftop, stof)}" target="_blank">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.554 4.122 1.524 5.855L0 24l6.335-1.508A11.946 11.946 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 0 1-5.017-1.374l-.36-.214-3.73.888.929-3.637-.235-.373A9.818 9.818 0 1 1 12 21.818z"/></svg>
+          Deel via WhatsApp
+        </a>
+      </div>
+    </div>`;
+
+  const container = document.querySelector('#view-werknemer .container');
+  const first = container.querySelector('.werkbon-card');
+  container.insertBefore(newCard, first);
+
+  toast('✅ Werkbon aangemaakt!');
+  updateStats();
+  setTimeout(() => {
+    document.querySelectorAll('.role-toggle button').forEach(b => {
+      if (b.textContent.includes('Werknemer')) b.click();
+    });
+    newCard.classList.add('open');
+    newCard.scrollIntoView({behavior:'smooth', block:'start'});
+  }, 1500);
+}
+
+function buildWALink(adres, datum, tijd, opp, dikte, code, opm, aftop, stof) {
+  let txt = `📋 *WERKBON*\n📍 ${adres}\n📅 ${datum} — ${tijd}\n\n`;
+  txt += `▪ Oppervlakte: ${opp} m²\n▪ PUR dikte: ${dikte} cm\n`;
+  if (aftop) txt += `▪ Aftopppen: ✅\n`;
+  if (stof) txt += `▪ Stofzuigen: ✅\n`;
+  if (code) txt += `\n🔐 Toegang: ${code}`;
+  if (opm) txt += `\n📝 ${opm}`;
+  return `https://wa.me/?text=${encodeURIComponent(txt)}`;
+}
+
+// ── Agenda ──
+function addToAgenda(adres, datum, tijd, opp, dikte) {
+  try {
+    const d = new Date(datum + 'T' + tijd + ':00');
+    const end = new Date(d.getTime() + 4 * 60 * 60 * 1000);
+    const pad = n => String(n).padStart(2,'0');
+    const fmt = dt => `${dt.getFullYear()}${pad(dt.getMonth()+1)}${pad(dt.getDate())}T${pad(dt.getHours())}${pad(dt.getMinutes())}00`;
+    const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//PUR Werkbonnen//NL',
+      'BEGIN:VEVENT',`DTSTART:${fmt(d)}`,`DTEND:${fmt(end)}`,
+      `SUMMARY:PUR werken — ${adres}`,
+      `DESCRIPTION:Oppervlakte: ${opp} m²\\nDikte PUR: ${dikte} cm`,
+      `LOCATION:${adres}`,'END:VEVENT','END:VCALENDAR'].join('\r\n');
+    const blob = new Blob([ics], {type:'text/calendar'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `werkbon-${adres.replace(/\s/g,'-')}.ics`;
+    a.click();
+    toast('📅 Agenda bestand gedownload!');
+  } catch(e) { toast('⚠️ Kon agenda niet aanmaken'); }
+}
+
+// ── Revisie na werken ──
+function drijfRevisie(id, origOpp, origDikte) {
+  const nieuwOpp = document.getElementById(id + '-nieuw-opp').value;
+  const nieuwDikte = document.getElementById(id + '-nieuw-dikte').value;
+  const reden = document.getElementById(id + '-reden').value;
+  if (!nieuwOpp && !nieuwDikte) { toast('⚠️ Vul minstens één waarde in'); return; }
+  let changed = false;
+  const wb = werkbonnen.find(w => w.id === id);
+  const rev = { datum: new Date().toISOString(), reden };
+  if (nieuwOpp && parseFloat(nieuwOpp) !== origOpp) {
+    document.getElementById(id + '-new-opp-val').textContent = nieuwOpp + ' m²';
+    document.getElementById(id + '-rev-opp').style.display = 'flex';
+    rev.oudOpp = origOpp; rev.nieuwOpp = parseFloat(nieuwOpp);
+    changed = true;
+  }
+  if (nieuwDikte && parseFloat(nieuwDikte) !== origDikte) {
+    document.getElementById(id + '-new-dikte-val').textContent = nieuwDikte + ' cm';
+    document.getElementById(id + '-rev-dikte').style.display = 'flex';
+    rev.oudDikte = origDikte; rev.nieuwDikte = parseFloat(nieuwDikte);
+    changed = true;
+  }
+  if (!changed) { toast('ℹ️ Geen wijziging t.o.v. de originele waarden'); return; }
+  if (reden) document.getElementById(id + '-rev-reden').textContent = '📝 ' + reden;
+  document.getElementById(id + '-history').style.display = 'block';
+  if (wb) { wb.revisies.push(rev); wb.status = 'revisie'; }
+  toast('📤 Revisie ingediend — admin wordt verwittigd');
+  updateStats();
+}
+
+// ── Archief rendering ──
+function renderArchief() {
+  const zoek = (document.getElementById('archief-zoek')?.value || '').toLowerCase();
+  const filterStatus = document.getElementById('archief-filter-status')?.value || '';
+  const sort = document.getElementById('archief-sort')?.value || 'datum-desc';
+
+  let lijst = werkbonnen.filter(wb => {
+    const match = wb.adres.toLowerCase().includes(zoek) || (wb.klant||'').toLowerCase().includes(zoek);
+    const statusOk = !filterStatus || wb.status === filterStatus;
+    return match && statusOk;
+  });
+
+  lijst.sort((a,b) => {
+    if (sort === 'datum-desc') return (b.datum+b.tijd).localeCompare(a.datum+a.tijd);
+    if (sort === 'datum-asc')  return (a.datum+a.tijd).localeCompare(b.datum+b.tijd);
+    if (sort === 'opp-desc') return b.opp - a.opp;
+    if (sort === 'opp-asc')  return a.opp - b.opp;
+    return 0;
+  });
+
+  const tbody = document.getElementById('archief-tbody');
+  const empty = document.getElementById('archief-empty');
+  tbody.innerHTML = '';
+
+  if (lijst.length === 0) {
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    lijst.forEach(wb => {
+      const d = new Date(wb.datum).toLocaleDateString('nl-BE', {day:'numeric', month:'short', year:'numeric'});
+      const statusLabels = { gepland: 'Ingepland', klaar: 'Klaar', revisie: 'Revisie' };
+      const tr = document.createElement('tr');
+      tr.onclick = () => openModal(wb.id);
+      tr.innerHTML = `
+        <td><strong>${wb.adres}</strong></td>
+        <td class="mono">${d}</td>
+        <td class="mono">${wb.opp} m² / ${wb.dikte} cm</td>
+        <td>${wb.klant || '—'}</td>
+        <td><span class="status-pill status-${wb.status}">${statusLabels[wb.status] || wb.status}</span></td>`;
+      tbody.appendChild(tr);
+    });
+  }
+  updateStats();
+}
+
+function updateStats() {
+  document.getElementById('stat-totaal').textContent = werkbonnen.length;
+  document.getElementById('stat-gepland').textContent = werkbonnen.filter(w => w.status === 'gepland').length;
+  document.getElementById('stat-klaar').textContent = werkbonnen.filter(w => w.status === 'klaar').length;
+  document.getElementById('stat-m2').textContent = werkbonnen.reduce((s,w) => s + (w.opp||0), 0);
+}
+
+// ── Modal ──
+function openModal(id) {
+  const wb = werkbonnen.find(w => w.id === id);
+  if (!wb) return;
+  huidigWbId = id;
+  const d = new Date(wb.datum).toLocaleDateString('nl-BE', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  const statusLabels = { gepland: 'Ingepland', klaar: 'Klaar', revisie: 'Revisie ingediend' };
+  document.getElementById('modal-adres').textContent = wb.adres;
+  document.getElementById('modal-datum').textContent = d;
+  document.getElementById('modal-tijd').textContent = wb.tijd;
+  document.getElementById('modal-klant').textContent = wb.klant || '—';
+  document.getElementById('modal-status').textContent = statusLabels[wb.status] || wb.status;
+  document.getElementById('modal-opp').textContent = wb.opp + ' m²';
+  document.getElementById('modal-dikte').textContent = wb.dikte + ' cm';
+  document.getElementById('modal-aftop').textContent = wb.aftop ? '✅ Ja' : '❌ Nee';
+  document.getElementById('modal-stof').textContent = wb.stof ? '✅ Ja' : '❌ Nee';
+
+  const infoLines = [];
+  if (wb.code) infoLines.push(`🔐 Toegang: ${wb.code}`);
+  if (wb.opmerkingen) infoLines.push(wb.opmerkingen);
+  const infoSection = document.getElementById('modal-info-section');
+  if (infoLines.length) {
+    document.getElementById('modal-info').textContent = infoLines.join('\n');
+    infoSection.style.display = '';
+  } else {
+    infoSection.style.display = 'none';
+  }
+
+  const revSection = document.getElementById('modal-revisie-section');
+  const revDiv = document.getElementById('modal-revisies');
+  if (wb.revisies && wb.revisies.length) {
+    revSection.style.display = '';
+    revDiv.innerHTML = wb.revisies.map(r => {
+      const rd = new Date(r.datum).toLocaleDateString('nl-BE', {day:'numeric', month:'short'});
+      let txt = `<div class="rev-item" style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">`;
+      if (r.nieuwOpp !== undefined) txt += `<span style="font-size:11px;color:var(--ink-faint)">m²</span><span class="rev-original">${r.oudOpp} m²</span><span class="rev-arrow">→</span><span class="rev-new">${r.nieuwOpp} m²</span>`;
+      if (r.nieuwDikte !== undefined) txt += `<span style="font-size:11px;color:var(--ink-faint);margin-left:8px">dikte</span><span class="rev-original">${r.oudDikte} cm</span><span class="rev-arrow">→</span><span class="rev-new">${r.nieuwDikte} cm</span>`;
+      txt += `<span class="rev-by" style="margin-left:auto">${rd}</span></div>`;
+      if (r.reden) txt += `<div style="font-size:12px;color:var(--ink-faint);padding:4px 0 8px">📝 ${r.reden}</div>`;
+      return txt;
+    }).join('');
+  } else {
+    revSection.style.display = 'none';
+  }
+
+  document.getElementById('modal-status-select').value = wb.status;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function sluitModal(e) {
+  if (e && e.target !== document.getElementById('modal-overlay')) return;
+  document.getElementById('modal-overlay').classList.remove('open');
+  huidigWbId = null;
+}
+
+function updateStatus() {
+  if (!huidigWbId) return;
+  const wb = werkbonnen.find(w => w.id === huidigWbId);
+  if (!wb) return;
+  wb.status = document.getElementById('modal-status-select').value;
+  document.getElementById('modal-status').textContent = { gepland:'Ingepland', klaar:'Klaar', revisie:'Revisie ingediend' }[wb.status];
+  renderArchief();
+  toast('✅ Status bijgewerkt');
+}
+
+// ── Toast ──
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Init
+document.getElementById('datum').valueAsDate = new Date(Date.now() + 7*24*60*60*1000);
+updateStats();
+</script>
+</body>
+</html>
